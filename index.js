@@ -15,7 +15,7 @@ app.get('/health', (_, res) => {
 
 // ─── Screenshot endpoint ──────────────────────────────────────────────────────
 app.post('/api/screenshot', async (req, res) => {
-  const { url, device } = req.body;
+  const { url, device, scrollY = 0 } = req.body;
 
   // 1. Validate inputs
   if (!url || !device) {
@@ -69,6 +69,13 @@ app.post('/api/screenshot', async (req, res) => {
       waitUntil: 'networkidle2',
       timeout: 25000,
     });
+
+
+    // Scroll to user's selected position (from iframe preview)
+    if (scrollY > 0) {
+      await page.evaluate((y) => window.scrollTo(0, y), scrollY);
+      await new Promise((r) => setTimeout(r, 500));
+    }
 
     // Small settle delay for lazy-loaded content
     await new Promise((r) => setTimeout(r, 800));
@@ -129,3 +136,4 @@ const PORT = process.env.PORT || 3001;
 app.listen(PORT, () => {
   console.log(`SnapView API running on port ${PORT}`);
 });
+  
